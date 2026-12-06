@@ -23,6 +23,12 @@ class CadastroAceiteTests(TestCase):
             self.assertEqual(resposta.status_code, 200)
             self.assertFalse(User.objects.filter(username="visitante").exists())
 
+    def test_menu_autenticado_nao_exibe_botao_aceite(self):
+        user = User.objects.create_user(username="visitante", password="senha")
+        self.client.force_login(user)
+        resposta = self.client.get(reverse("A_Lei_no_NT:home"))
+        self.assertNotContains(resposta, '>Aceite</a>')
+
     def test_cadastro_registra_aceites_e_libera_acesso(self):
         resposta = self.client.post(reverse("A_Lei_no_NT:cadastro_visitante"), self.dados)
         self.assertRedirects(resposta, reverse("sermoes:lista"), fetch_redirect_response=False)
