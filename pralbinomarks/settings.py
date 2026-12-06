@@ -22,6 +22,13 @@ if env_file.exists():
 # 2) Configurações básicas (dependem do env)
 # =========================================================
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret")
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1").lower() in ("1", "true", "yes")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER") or os.getenv("EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD") or os.getenv("EMAIL_PASS", "")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER
 DEBUG = os.getenv("DEBUG", "0").strip().lower() in ("1", "true", "yes")
 LOGIN_URL = "/conta/entrar/"
 LOGIN_REDIRECT_URL = "/conta/aceite/"

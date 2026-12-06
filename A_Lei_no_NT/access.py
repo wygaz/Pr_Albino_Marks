@@ -8,6 +8,13 @@ from .models import AcessoUsuario
 
 
 GRUPO_USUARIOS_HABILITADOS = "usuarios_habilitados_sermoes"
+TERMOS_VERSAO_ATUAL = "v2"
+LGPD_VERSAO_ATUAL = "v2"
+
+
+def aceite_atualizado(acesso):
+    return (acesso.acesso_liberado and acesso.termos_versao == TERMOS_VERSAO_ATUAL
+            and acesso.lgpd_versao == LGPD_VERSAO_ATUAL)
 
 
 def get_or_create_acesso_usuario(user):

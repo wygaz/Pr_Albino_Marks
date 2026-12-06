@@ -13,7 +13,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.pdfgen import canvas
 
-from .access import get_or_create_acesso_usuario, sincronizar_grupo_habilitado
+from .access import (get_or_create_acesso_usuario, sincronizar_grupo_habilitado,
+                     aceite_atualizado, TERMOS_VERSAO_ATUAL, LGPD_VERSAO_ATUAL)
 from .forms import AceiteAcessoForm, ArtigoForm, CadastroVisitanteForm
 from .models import Area, Artigo
 from .utils import gerar_slug
@@ -206,11 +207,14 @@ def cadastro_visitante(request):
     if request.method == "POST":
         form = CadastroVisitanteForm(request.POST)
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
+                acesso = get_or_create_acesso_usuario(user)
+                acesso.registrar_aceite(termos_versao=TERMOS_VERSAO_ATUAL, lgpd_versao=LGPD_VERSAO_ATUAL)
+                sincronizar_grupo_habilitado(user)
             login(request, user)
-            get_or_create_acesso_usuario(user)
-            messages.success(request, "Cadastro criado. Falta apenas concluir os aceites para liberar o acesso.")
-            return redirect("A_Lei_no_NT:aceite_acesso")
+            messages.success(request, "Cadastro criado e acesso liberado.")
+            return redirect("sermoes:lista")
     else:
         form = CadastroVisitanteForm()
 
@@ -222,14 +226,14 @@ def aceite_acesso(request):
         return redirect(f"/conta/entrar/?next=/conta/aceite/")
 
     acesso = get_or_create_acesso_usuario(request.user)
-    if acesso.acesso_liberado:
+    if aceite_atualizado(acesso):
         destino = request.GET.get("next") or "/sermoes/"
         return redirect(destino)
 
     if request.method == "POST":
         form = AceiteAcessoForm(request.POST)
         if form.is_valid():
-            acesso.registrar_aceite()
+            acesso.registrar_aceite(termos_versao=TERMOS_VERSAO_ATUAL, lgpd_versao=LGPD_VERSAO_ATUAL)
             sincronizar_grupo_habilitado(request.user)
             messages.success(request, "Aceite registrado. O acesso aos sermoes e relatorios foi liberado.")
             destino = request.POST.get("next") or request.GET.get("next") or "/sermoes/"
@@ -244,8 +248,6 @@ def aceite_acesso(request):
             "form": form,
             "acesso": acesso,
             "next_url": request.GET.get("next", "/sermoes/"),
-            "termos_versao": acesso.termos_versao,
-            "lgpd_versao": acesso.lgpd_versao,
         },
     )
 

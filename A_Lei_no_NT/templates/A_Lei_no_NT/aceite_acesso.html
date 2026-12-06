@@ -5,23 +5,11 @@
 {% block content %}
 <section class="aceite-shell">
   <div class="aceite-card">
-    <p class="eyebrow">Onboarding de acesso</p>
+    <p class="eyebrow">Acesso</p>
     <h1>Concluir aceite para liberar o acesso</h1>
-    <p class="lead">Seu cadastro ja existe. Falta registrar o aceite funcional de Termos de Uso e LGPD para habilitar a area de sermoes e relatorios tecnicos.</p>
+    <p class="lead">Seu cadastro já existe. Leia e aceite as condições para acessar os sermões e relatórios técnicos.</p>
 
-    <div class="aceite-grid">
-      <article class="texto-legal">
-        <h2>Termos de Uso <span>({{ termos_versao }})</span></h2>
-        <p>Texto provisório para validacao juridica posterior. Esta area e destinada a estudo pessoal, apoio teologico e leitura privada no contexto do projeto.</p>
-        <p>O acesso nao autoriza redistribuicao automatica, espelhamento integral nem uso indevido dos arquivos disponibilizados.</p>
-      </article>
-
-      <article class="texto-legal">
-        <h2>LGPD e consentimento <span>({{ lgpd_versao }})</span></h2>
-        <p>Texto provisório para validacao juridica posterior. O sistema registra dados minimos de conta e o estado de aceite para controle de acesso e trilha operacional.</p>
-        <p>O usuario podera solicitar revisao/ajuste dos dados cadastrais em etapa posterior do projeto.</p>
-      </article>
-    </div>
+    {% include 'A_Lei_no_NT/termos_resumidos.html' %}
 
     <form method="post" class="aceite-form">
       {% csrf_token %}

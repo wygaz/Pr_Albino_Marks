@@ -7,11 +7,12 @@
   <div class="auth-card">
     <p class="eyebrow">Cadastro</p>
     <h1>Criar conta</h1>
-    <p class="lead">Crie sua conta para prosseguir ao fluxo de aceite e liberar o acesso aos sermoes e relatorios tecnicos.</p>
+    <p class="lead">Crie sua conta para acessar os sermões e relatórios técnicos.</p>
 
     <form method="post" class="row g-3">
       {% csrf_token %}
       {% for field in form %}
+        {% if field.name != 'aceitar_termos' and field.name != 'aceitar_lgpd' %}
         <div class="{% if field.name == 'username' or field.name == 'email' %}col-md-6{% else %}col-12{% endif %}">
           <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
@@ -22,9 +23,19 @@
             <div class="text-danger small">{{ error }}</div>
           {% endfor %}
         </div>
+        {% endif %}
+      {% endfor %}
+      {% include 'A_Lei_no_NT/termos_resumidos.html' %}
+      {% for field in form %}
+        {% if field.name == 'aceitar_termos' or field.name == 'aceitar_lgpd' %}
+          <div class="col-12">
+            <label class="check-line">{{ field }} <span>{{ field.label }}</span></label>
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
       {% endfor %}
       <div class="col-12 d-flex gap-2 flex-wrap">
-        <button class="btn btn-primary" type="submit">Criar conta</button>
+        <button class="btn btn-primary" type="submit" id="salvar-cadastro">Salvar</button>
         <a class="btn btn-outline-secondary" href="{% url 'login' %}">Ja tenho conta</a>
       </div>
     </form>
@@ -51,5 +62,16 @@
     padding:.7rem .9rem;
     background:#fff;
   }
+  .auth-card input[type=checkbox] { display:inline-block; width:auto; }
+  .check-line { display:flex; gap:.7rem; align-items:flex-start; }
 </style>
+<script>
+  (() => {
+    const button = document.getElementById('salvar-cadastro');
+    const checks = [document.getElementById('id_aceitar_termos'), document.getElementById('id_aceitar_lgpd')];
+    const update = () => { button.disabled = !checks.every(check => check.checked); };
+    checks.forEach(check => check.addEventListener('change', update));
+    update();
+  })();
+</script>
 {% endblock %}

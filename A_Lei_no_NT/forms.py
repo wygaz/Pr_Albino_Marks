@@ -137,6 +137,8 @@ class CadastroVisitanteForm(UserCreationForm):
     email = forms.EmailField(required=True, label="E-mail")
     first_name = forms.CharField(required=False, max_length=150, label="Nome")
     last_name = forms.CharField(required=False, max_length=150, label="Sobrenome")
+    aceitar_termos = forms.BooleanField(required=True, label="Li e concordo com os termos de uso.")
+    aceitar_lgpd = forms.BooleanField(required=True, label="Li e concordo com o tratamento dos meus dados de cadastro para controle de acesso.")
 
     class Meta(UserCreationForm.Meta):
         model = User
@@ -159,9 +161,9 @@ class CadastroVisitanteForm(UserCreationForm):
 class AceiteAcessoForm(forms.Form):
     aceitar_termos = forms.BooleanField(
         required=True,
-        label="Li e concordo com os Termos de Uso provisórios desta área restrita.",
+        label="Li e concordo com os termos de uso.",
     )
     aceitar_lgpd = forms.BooleanField(
         required=True,
-        label="Li e concordo com a política provisória de tratamento de dados pessoais.",
+        label="Li e concordo com o tratamento dos meus dados de cadastro para controle de acesso.",
     )
