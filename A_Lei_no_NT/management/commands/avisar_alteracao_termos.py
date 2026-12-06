@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 
@@ -42,7 +42,10 @@ class Command(BaseCommand):
                         "https://albinomarks.com.br/conta/aceite/\n\n"
                         "Se necessário, entre com sua conta para continuar.\n")
             try:
-                send_mail("Atualização dos termos de uso", mensagem, settings.DEFAULT_FROM_EMAIL, [usuario.email])
+                EmailMessage(
+                    "Atualização dos termos de uso", mensagem, settings.DEFAULT_FROM_EMAIL,
+                    [usuario.email], reply_to=["contato_pralbinomarks@sonhemaisalto.com.br"],
+                ).send()
                 self.stdout.write(f"Aviso enviado ao usuário {usuario.pk}.")
             except Exception:
                 falhas += 1

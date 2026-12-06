@@ -66,6 +66,7 @@ class CadastroAceiteTests(TestCase):
         call_command("avisar_alteracao_termos", enviar=True)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [pendente.email])
+        self.assertEqual(mail.outbox[0].reply_to, ["contato_pralbinomarks@sonhemaisalto.com.br"])
         self.assertIn("https://albinomarks.com.br/conta/aceite/", mail.outbox[0].body)
 
     @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", DEFAULT_FROM_EMAIL="site@example.com")
