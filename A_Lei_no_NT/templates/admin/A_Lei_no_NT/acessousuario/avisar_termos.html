@@ -1,0 +1,11 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <p>Serão avisados individualmente os visitantes ativos com aceite desatualizado. O e-mail contém um link para conferir e aceitar os termos.</p>
+  <p>{{ resultado|linebreaksbr }}</p>
+  {% if avisos %}<p>{{ avisos|linebreaksbr }}</p>{% endif %}
+  <p>Se executar novamente antes do aceite, essas pessoas receberão outro aviso.</p>
+  <form method="post">{% csrf_token %}
+    <input type="submit" value="Enviar avisos">
+    <a href="{% url 'admin:A_Lei_no_NT_acessousuario_changelist' %}">Cancelar</a>
+  </form>
+{% endblock %}

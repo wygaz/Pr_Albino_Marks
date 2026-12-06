@@ -1,0 +1,7 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  {% if perms.A_Lei_no_NT.change_acessousuario %}
+    <li><a href="{% url 'admin:A_Lei_no_NT_acessousuario_avisar_termos' %}">Avisar sobre alteração dos termos</a></li>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

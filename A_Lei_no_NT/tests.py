@@ -67,3 +67,22 @@ class CadastroAceiteTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [pendente.email])
         self.assertIn("https://albinomarks.com.br/conta/aceite/", mail.outbox[0].body)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", DEFAULT_FROM_EMAIL="site@example.com")
+    def test_admin_preview_e_disparo_de_aviso(self):
+        User.objects.create_user(username="pendente", email="pendente@example.com")
+        admin = User.objects.create_superuser(username="admin", password="senha")
+        self.client.force_login(admin)
+        url = reverse("admin:A_Lei_no_NT_acessousuario_avisar_termos")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(len(mail.outbox), 0)
+        resposta = self.client.post(url)
+        self.assertEqual(resposta.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["pendente@example.com"])
+
+    def test_admin_exige_permissao_para_avisar(self):
+        user = User.objects.create_user(username="sem_permissao", password="senha", is_staff=True)
+        self.client.force_login(user)
+        resposta = self.client.get(reverse("admin:A_Lei_no_NT_acessousuario_avisar_termos"))
+        self.assertEqual(resposta.status_code, 403)

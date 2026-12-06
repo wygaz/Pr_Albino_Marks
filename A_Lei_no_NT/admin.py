@@ -1,8 +1,14 @@
 # A_Lei_no_NT/admin.py
 import re
+from io import StringIO
 
 from django.contrib import admin, messages
 from django.db import transaction
+from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.shortcuts import redirect, render
+from django.urls import path, reverse
 
 from . import mensagens
 from .forms import ArtigoForm
@@ -187,6 +193,7 @@ class AutorAdmin(admin.ModelAdmin):
 
 @admin.register(AcessoUsuario)
 class AcessoUsuarioAdmin(admin.ModelAdmin):
+    change_list_template = "admin/A_Lei_no_NT/acessousuario/change_list.html"
     list_display = (
         "user",
         "termos_aceitos",
@@ -197,3 +204,28 @@ class AcessoUsuarioAdmin(admin.ModelAdmin):
     )
     list_filter = ("termos_aceitos", "lgpd_aceita")
     search_fields = ("user__username", "user__email", "user__first_name", "user__last_name")
+
+    def get_urls(self):
+        return [path("avisar-termos/", self.admin_site.admin_view(self.avisar_termos),
+                     name="A_Lei_no_NT_acessousuario_avisar_termos")] + super().get_urls()
+
+    def avisar_termos(self, request):
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+        saida, erros = StringIO(), StringIO()
+        if request.method == "POST":
+            try:
+                call_command("avisar_alteracao_termos", enviar=True, stdout=saida, stderr=erros)
+            except CommandError as exc:
+                self.message_user(request, f"Não foi possível concluir todos os envios: {exc}", messages.ERROR)
+            else:
+                self.message_user(request, "Processamento de avisos concluído.", messages.SUCCESS)
+            for linha in (saida.getvalue() + erros.getvalue()).splitlines():
+                self.message_user(request, linha, messages.INFO)
+            return redirect(reverse("admin:A_Lei_no_NT_acessousuario_changelist"))
+        call_command("avisar_alteracao_termos", stdout=saida, stderr=erros)
+        return render(request, "admin/A_Lei_no_NT/acessousuario/avisar_termos.html", {
+            **self.admin_site.each_context(request), "opts": self.model._meta,
+            "title": "Avisar sobre alteração dos termos", "resultado": saida.getvalue(),
+            "avisos": erros.getvalue(),
+        })
