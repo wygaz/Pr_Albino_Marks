@@ -3,6 +3,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Projeto Pr. Albino Marks{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'favicon-32x32.png' %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -69,6 +70,30 @@
             border: 1px solid var(--site-border);
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.03);
         }
+
+        .signup-banner {
+            background: #fff8df;
+            border: 1px solid #d5ac38;
+            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: .75rem;
+            color: #263b4b;
+        }
+        .signup-banner p { margin: .25rem 0 0; }
+        .signup-banner a {
+            background: #244d84;
+            color: #fff;
+            border-radius: 999px;
+            padding: .7rem 1.1rem;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .signup-banner a:hover, .signup-banner a:focus { background: #183553; color: #fff; }
 
         .custom-footer {
             margin-top: 3rem;
@@ -137,6 +162,15 @@
             </div>
         </div>
 
+        {% if not user.is_authenticated and request.resolver_match.url_name != 'cadastro_visitante' and request.resolver_match.url_name != 'login' %}
+        <aside class="signup-banner" aria-label="Convite para cadastro">
+            <div>
+                <strong>Conheça os sermões do Pr. Albino Marks</strong>
+                <p>Crie sua conta gratuita para acessar os sermões e materiais de estudo.</p>
+            </div>
+            <a href="{% url 'A_Lei_no_NT:cadastro_visitante' %}">Criar conta gratuita</a>
+        </aside>
+        {% endif %}
         <div class="container-main">
             {% block content %}{% endblock %}
         </div>
