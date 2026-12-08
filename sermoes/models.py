@@ -19,6 +19,7 @@ class Sermao(models.Model):
     imagem_capa = models.ImageField(upload_to='imagens/sermoes/', blank=True, null=True)
 
     visivel = models.BooleanField(default=True)
+    views = models.PositiveIntegerField(default=0, editable=False)
     ordem = models.PositiveIntegerField(default=0)
     data_publicacao = models.DateField(default=timezone.now)
 

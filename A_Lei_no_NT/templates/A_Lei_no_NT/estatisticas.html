@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Estatísticas do acervo{% endblock %}
+{% block content %}
+<section style="background:#fffef8;border-radius:1rem;padding:1.5rem;">
+  <h1>Estatísticas do acervo</h1>
+  <p>Acompanhe as leituras dos artigos e sermões.</p>
+  <p><strong>Visitantes do site:</strong> integração com a Cloudflare ainda não configurada.</p>
+  <p>As leituras são contadas uma vez por sessão e podem incluir acessos automatizados. As estatísticas de sermões começam com a ativação desta funcionalidade; os artigos usam o contador já existente.</p>
+  <h2>Artigos</h2>
+  <ul>{% for artigo in artigos %}<li>{{ artigo.titulo }} — {{ artigo.views }} leituras</li>{% empty %}<li>Nenhum artigo disponível.</li>{% endfor %}</ul>
+  <h2>Sermões</h2>
+  <ul>{% for sermao in sermoes %}<li>{{ sermao.titulo }} — {{ sermao.views }} leituras</li>{% empty %}<li>Nenhum sermão disponível.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

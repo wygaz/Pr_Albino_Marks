@@ -2,6 +2,7 @@ from collections import OrderedDict
 from pathlib import Path
 
 from django.conf import settings
+from django.db.models import F
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils.html import strip_tags
@@ -318,6 +319,11 @@ def lista_sermoes(request, origem="sermoes"):
 @usuario_habilitado_required
 def detalhe_sermao(request, slug):
     sermao = get_object_or_404(Sermao, slug=slug, visivel=True)
+    if request.method == "GET" and not request.user.is_staff:
+        session_key = f"viewed_sermao_{sermao.pk}"
+        if not request.session.get(session_key):
+            Sermao.objects.filter(pk=sermao.pk).update(views=F("views") + 1)
+            request.session[session_key] = True
     artigo_relacionado = _buscar_artigo_relacionado(sermao)
     _enriquecer_sermao(sermao, artigo_relacionado)
     serie_ctx = _serie_contexto(sermao)

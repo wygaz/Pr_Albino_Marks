@@ -1,6 +1,8 @@
 from io import BytesIO
 
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.http import FileResponse, Http404
@@ -94,6 +96,17 @@ def listar_artigos_por_area(request, area_slug):
 def home(request):
     artigos = Artigo.objects.filter(visivel=True).order_by("-publicado_em")
     return render(request, "A_Lei_no_NT/home.html", {"artigos": artigos})
+
+
+@login_required
+def estatisticas_acervo(request):
+    from sermoes.models import Sermao
+    if not (request.user.is_staff or request.user.username == "pralbino"):
+        raise PermissionDenied
+    return render(request, "A_Lei_no_NT/estatisticas.html", {
+        "artigos": Artigo.objects.filter(visivel=True).order_by("-views", "titulo"),
+        "sermoes": Sermao.objects.filter(visivel=True).order_by("-views", "titulo"),
+    })
 
 
 def visualizar_artigo(request, slug):
