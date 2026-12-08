@@ -98,11 +98,21 @@ def _enriquecer_sermao(sermao, artigo=None):
     sermao.artigo_relacionado = artigo
     sermao.tem_dossie = bool(getattr(sermao.relatorio_tecnico_pdf, "name", ""))
     sermao.serie_canonica = _serie_canonica_sermao(sermao, artigo)
+    sermao.resumo_exibicao = _corrigir_resumo_padrao(sermao.resumo)
     return sermao
 
 
+def _corrigir_resumo_padrao(texto):
+    # Corrige apenas a frase gerada pelo pipeline, preservando resumos editados.
+    texto = texto or ""
+    for prefixo in ("SermÃ£o publicado em lote:", "SermÃƒÂ£o publicado em lote:"):
+        if texto.startswith(prefixo):
+            return "Sermão publicado em lote:" + texto[len(prefixo):]
+    return texto
+
+
 def _resumo_editorial_valido(texto: str, *evitar: str) -> str:
-    resumo = (texto or "").strip()
+    resumo = _corrigir_resumo_padrao(texto).strip()
     if not resumo:
         return ""
     resumo_normalizado = " ".join(resumo.lower().split())

@@ -56,8 +56,8 @@
               <span class="ordem">{{ sermao.ordem }}</span>
               <div class="sermao-copy">
                 <a href="{% url 'sermoes:detalhe' sermao.slug %}" class="titulo">{{ sermao.titulo_exibicao|default:sermao.titulo }}</a>
-                {% if sermao.resumo %}
-                  <p class="resumo">{{ sermao.resumo|truncatechars:170 }}</p>
+                {% if sermao.resumo_exibicao %}
+                  <p class="resumo">{{ sermao.resumo_exibicao|truncatechars:170 }}</p>
                 {% endif %}
                 <div class="micro-meta">
                   <span>Série: {{ selected_serie.nome }}</span>
