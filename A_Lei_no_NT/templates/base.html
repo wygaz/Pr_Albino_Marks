@@ -140,6 +140,7 @@
             <a href="{% url 'A_Lei_no_NT:biografia' %}" class="nav-btn">Biografia</a>
             <a href="{% url 'A_Lei_no_NT:motivacao_publicacao' %}" class="nav-btn">Motivacao</a>
             {% if user.is_authenticated %}
+                <a href="{% url 'password_change' %}" class="nav-btn">Alterar senha</a>
                 {% if user.is_staff or user.username == 'pralbino' %}
                 <a href="{% url 'A_Lei_no_NT:estatisticas_acervo' %}" class="nav-btn">Estatísticas</a>
                 {% endif %}
