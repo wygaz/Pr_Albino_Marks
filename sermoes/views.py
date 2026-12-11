@@ -134,6 +134,9 @@ def _imagem_editorial(sermao=None, artigo=None):
 
 
 def _conteudo_html_dossie(sermao):
+    salvo = getattr(sermao, 'relatorio_tecnico_html', '') or ''
+    if salvo.strip():
+        return salvo
     field_name = getattr(getattr(sermao, "relatorio_tecnico_pdf", None), "name", "") or ""
     if not field_name:
         return ""

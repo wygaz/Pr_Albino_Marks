@@ -15,6 +15,7 @@ class Sermao(models.Model):
     pdf_a4 = models.FileField(upload_to='pdfs/sermoes/a4/', blank=True, null=True)
     pdf_a5 = models.FileField(upload_to='pdfs/sermoes/a5/', blank=True, null=True)
     relatorio_tecnico_pdf = models.FileField(upload_to='pdfs/relatorios_tecnicos/', blank=True, null=True)
+    relatorio_tecnico_html = models.TextField(blank=True, default='')
     docx_a4 = models.FileField(upload_to='docs/sermoes/', blank=True, null=True)
     imagem_capa = models.ImageField(upload_to='imagens/sermoes/', blank=True, null=True)
 
